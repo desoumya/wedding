@@ -252,111 +252,159 @@ body::before{
 }
 .cd-card{
   position:relative;
-  padding:20px 14px 16px;
-  border-radius:22px;
-  background:linear-gradient(160deg,rgba(255,236,230,.08),rgba(255,236,230,.02));
+  padding:26px 14px 22px;
+  border-radius:26px;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%,rgba(232,165,169,.18),rgba(232,165,169,0) 70%),
+    linear-gradient(180deg,rgba(255,236,230,.06),rgba(255,236,230,.015));
   border:1px solid var(--line);
-  box-shadow:0 20px 44px -24px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.06);
+  box-shadow:0 26px 54px -26px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07);
   overflow:hidden;
-}
-/* soft rose glow behind the title */
-.cd-card::before{
-  content:'';
-  position:absolute;
-  left:-20%;right:-20%;top:-45%;
-  height:90%;
-  background:radial-gradient(ellipse at 50% 100%,rgba(232,165,169,.17),rgba(232,165,169,0) 65%);
-  pointer-events:none;
-}
-/* fine inner frame, like a printed card */
-.cd-card::after{
-  content:'';
-  position:absolute;
-  inset:6px;
-  border-radius:17px;
-  border:1px solid rgba(235,197,159,.1);
-  pointer-events:none;
 }
 .cd-head{
   position:relative;
   text-align:center;
-  margin-bottom:14px;
+  margin-bottom:22px;
 }
-.cd-ic{
-  width:34px;
-  height:34px;
-  margin:0 auto 6px;
-  border-radius:50%;
+.cd-eyebrow{
+  font-size:8px;
+  letter-spacing:4.6px;
+  text-transform:uppercase;
+  color:var(--gold-dim);
+  font-weight:500;
+}
+.cd-title{
+  margin-top:6px;
+  font-family:var(--script);
+  font-size:42px;
+  line-height:1.05;
+  color:var(--cream);
+  text-shadow:0 0 30px rgba(232,165,169,.3);
+}
+.cd-date{
+  margin-top:10px;
   display:flex;
   align-items:center;
   justify-content:center;
-  background:var(--rg-grad);
-  color:#2a1218;
-  box-shadow:0 0 0 4px rgba(235,197,159,.08);
-}
-.cd-ic svg{width:17px;height:17px}
-.cd-title{
-  font-family:var(--script);
-  font-size:34px;
-  line-height:1.1;
-  color:var(--cream);
-}
-.cd-date{
-  margin-top:3px;
+  gap:10px;
   font-size:9px;
-  letter-spacing:2.6px;
+  letter-spacing:2.8px;
   text-transform:uppercase;
-  color:var(--gold-dim);
+  color:var(--gold);
 }
+.cd-date::before,.cd-date::after{
+  content:'';
+  width:26px;height:1px;
+  background:linear-gradient(90deg,rgba(235,197,159,0),rgba(235,197,159,.7));
+}
+.cd-date::after{transform:scaleX(-1)}
+
 .cd-grid{
   position:relative;
   display:grid;
   grid-template-columns:repeat(4,1fr);
-  gap:8px;
+  gap:clamp(6px,2vw,10px);
 }
-.cd-cell{
-  background:rgba(0,0,0,.2);
-  border:1px solid var(--line-soft);
-  border-radius:14px;
-  padding:12px 2px 10px;
-  text-align:center;
-}
-.cd-cell b{
-  display:block;
-  font-family:var(--serif);
-  font-weight:600;
-  font-size:clamp(24px,7.6vw,31px);
-  line-height:1;
-  color:var(--gold);
-  background:linear-gradient(180deg,#fde6cc 10%,#e3a98f 90%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
-  font-variant-numeric:tabular-nums;
-}
+.cd-cell{text-align:center}
 .cd-cell span{
   display:block;
-  margin-top:6px;
+  margin-top:11px;
   font-size:7.5px;
-  letter-spacing:1.8px;
+  letter-spacing:2.6px;
   text-transform:uppercase;
-  color:var(--faint);
+  color:var(--gold-dim);
 }
+
+/* ── flip card: a sheet of paper that folds over when the number changes ── */
+.fl{
+  position:relative;
+  height:clamp(66px,20vw,84px);
+  perspective:420px;
+  filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));
+}
+.fl .h{
+  position:absolute;
+  left:0;right:0;
+  height:50%;
+  overflow:hidden;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+.fl .st,.fl .ft{
+  top:0;
+  border-radius:11px 11px 0 0;
+  background:linear-gradient(180deg,#fffaf3 0%,#f3e4d6 100%);
+  transform-origin:50% 100%;
+}
+.fl .sb,.fl .fb{
+  bottom:0;
+  border-radius:0 0 11px 11px;
+  background:linear-gradient(180deg,#e6d2c2 0%,#f1e1d3 100%);
+  transform-origin:50% 0;
+}
+.fl .h i{
+  position:absolute;
+  left:0;right:0;
+  height:200%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-style:normal;
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(32px,10vw,44px);
+  letter-spacing:-.5px;
+  line-height:1;
+  color:#4a2230;
+  font-variant-numeric:tabular-nums;
+}
+.fl .st i,.fl .ft i{top:0}
+.fl .sb i,.fl .fb i{top:-100%}
+
+/* the folding sheet — hidden until a number changes */
+.fl .ft,.fl .fb{display:none;z-index:2}
+.fl.go .ft{display:block;animation:flTop .3s ease-in forwards}
+.fl.go .fb{display:block;transform:rotateX(90deg);animation:flBot .3s ease-out .3s forwards}
+@keyframes flTop{to{transform:rotateX(-90deg);filter:brightness(.8)}}
+@keyframes flBot{from{transform:rotateX(90deg);filter:brightness(.8)}to{transform:rotateX(0);filter:none}}
+
+/* hinge crease across the middle + the two little pins at the sides */
+.fl::after{
+  content:'';
+  position:absolute;
+  left:0;right:0;top:50%;
+  height:2px;
+  margin-top:-1px;
+  background:linear-gradient(180deg,rgba(60,25,35,.55),rgba(255,255,255,.35));
+  z-index:3;
+  pointer-events:none;
+}
+.fl u{
+  position:absolute;
+  top:50%;
+  width:7px;height:7px;
+  margin-top:-3.5px;
+  border-radius:50%;
+  background:#2a1419;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.7);
+  z-index:4;
+}
+.fl u:nth-of-type(1){left:-3.5px}
+.fl u:nth-of-type(2){right:-3.5px}
+
 .cd-done{
   position:relative;
   text-align:center;
   font-family:var(--serif);
   font-style:italic;
-  font-size:21px;
+  font-size:23px;
   color:var(--gold);
-  padding:8px 0 4px;
+  padding:6px 0 2px;
 }
 @media (max-width:350px){
-  .cd-grid{gap:5px}
-  .cd-cell{padding:10px 1px 8px}
-  .cd-cell span{font-size:6.5px;letter-spacing:1px}
+  .cd-title{font-size:36px}
+  .cd-cell span{font-size:6.5px;letter-spacing:1.4px}
 }
-
 /* scroll hint */
 .hint{
   margin-top:26px;
@@ -1770,6 +1818,44 @@ var CONFIG = {
     if(!box) return;
 
     var LABELS = ['Days','Hours','Minutes','Seconds'];
+    var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // four layers: top + bottom halves that stay put, and the two faces
+    // of the sheet that folds over (old number down, new number up)
+    var FLIP = '<div class="fl" data-v="--">' +
+                 '<div class="h st"><i>--</i></div><div class="h sb"><i>--</i></div>' +
+                 '<div class="h ft"><i>--</i></div><div class="h fb"><i>--</i></div>' +
+                 '<u></u><u></u></div>';
+
+    function setFlip(el, val){
+      val = String(val);
+      var old = el.getAttribute('data-v');
+      if(old === val) return;
+
+      var q = function(c){ return el.querySelector(c + ' i'); };
+      el.setAttribute('data-v', val);
+
+      // first paint, or reduced motion: just show the number, no fold
+      if(old === '--' || REDUCED){
+        ['.st','.sb','.ft','.fb'].forEach(function(c){ q(c).textContent = val; });
+        return;
+      }
+
+      q('.st').textContent = val;   // new number waits on the top half
+      q('.sb').textContent = old;   // old number still on the bottom half
+      q('.ft').textContent = old;   // sheet folds down showing the old one…
+      q('.fb').textContent = val;   // …and lands showing the new one
+
+      el.classList.remove('go');
+      void el.offsetWidth;          // restart the animation
+      el.classList.add('go');
+
+      clearTimeout(el._t);
+      el._t = setTimeout(function(){
+        q('.sb').textContent = val;
+        el.classList.remove('go');
+      }, 640);
+    }
     var list = [
       { key:'wedding',   title:'The Wedding',   icon:ICONS.ring  }
     ];
@@ -1780,7 +1866,7 @@ var CONFIG = {
       return '' +
         '<div class="cd-card" id="cd-' + c.key + '">' +
           '<div class="cd-head">' +
-            '<div class="cd-ic">' + svg(c.icon, 1.7) + '</div>' +
+            '<div class="cd-eyebrow">Counting down to</div>' +
             '<div class="cd-title">' + esc(c.title) + '</div>' +
             '<div class="cd-date">' +
               (dt ? esc(weekday(ev.date) + '  ·  ' + fmtDate(ev.date)) : 'Date to be announced') +
@@ -1788,7 +1874,7 @@ var CONFIG = {
           '</div>' +
           '<div class="cd-grid">' +
             LABELS.map(function(l){
-              return '<div class="cd-cell"><b>--</b><span>' + l + '</span></div>';
+              return '<div class="cd-cell">' + FLIP + '<span>' + l + '</span></div>';
             }).join('') +
           '</div>' +
         '</div>';
@@ -1800,7 +1886,7 @@ var CONFIG = {
       return {
         target: toDate(ev.date, ev.start),
         grid:   card.querySelector('.cd-grid'),
-        nums:   card.querySelectorAll('.cd-cell b'),
+        nums:   card.querySelectorAll('.fl'),
         done:   false
       };
     });
@@ -1834,7 +1920,7 @@ var CONFIG = {
                     two(s % 60)];
 
         for(var i = 0; i < 4; i++){
-          if(it.nums[i].textContent !== String(vals[i])) it.nums[i].textContent = vals[i];
+          setFlip(it.nums[i], vals[i]);
         }
         running = true;
       });

@@ -1402,15 +1402,18 @@ var CONFIG = {
      reception block here. */
 
   /* ── OUR MEMORIES ───────────────────────────────────────────
-     Drop the files into the main project folder (one level up
-     from this page) named photo1 … photo6. Each can be .jpg OR
+     Drop the files next to this page (or one level up
+     from it) named photo1 … photo6. Each can be .jpg OR
      .png (also .jpeg / .webp) — the page finds whichever exists.
        photo1.jpg   photo2.png   …
      Keep each photo under ~500 KB so the page stays fast on
      mobile data. Portrait (3:4) photos look best.
      caption is optional — use '' for none.
      ───────────────────────────────────────────────────────── */
-  photoFolder: '../',
+  /* Folders to look in, in order: '' = next to this page (how it is
+     hosted on GitHub Pages), '../' = one level up (the local copy,
+     where this page sits in a sub-folder). Whichever has it wins. */
+  photoFolder: ['', '../'],
   photoTypes:  ['jpg','png','jpeg','webp','JPG','PNG','JPEG'],
   photos: [
     { name:'photo1', caption:'' },
@@ -1866,9 +1869,14 @@ var CONFIG = {
 
       // Try photoN.jpg, then photoN.png, and so on — whichever exists wins.
       // (An explicit src still works too.)
-      var folder = CONFIG.photoFolder || '';
-      var types  = CONFIG.photoTypes || ['jpg','png'];
-      var tries  = p.src ? [p.src] : types.map(function(t){ return folder + p.name + '.' + t; });
+      var folders = [].concat(CONFIG.photoFolder || '');
+      var types   = CONFIG.photoTypes || ['jpg','png'];
+      var tries   = [];
+      if(p.src) tries = [p.src];
+      else folders.forEach(function(dir){
+        types.forEach(function(t){ tries.push(dir + p.name + '.' + t); });
+      });
+      var folder  = folders[0];
       var at     = 0;
 
       // Every option missing becomes a dashed frame naming the file it
@@ -1877,11 +1885,9 @@ var CONFIG = {
         at++;
         if(at < tries.length){ img.src = tries[at]; return; }
 
-        fig.className = 'shot empty';
-        fig.innerHTML =
-          svg('<rect x="3" y="6" width="18" height="14" rx="2.5"/>' +
-              '<path d="M8.5 6l1.4-2.2h4.2L15.5 6"/><circle cx="12" cy="13" r="3.4"/>') +
-          '<span>' + esc(p.src || (folder + p.name + '.jpg / .png')) + '</span>';
+        // No file for this slot: drop the frame entirely, so only the
+        // photos that really exist are shown (one photo = one frame).
+        if(fig.parentNode) fig.parentNode.removeChild(fig);
         refreshDots();
       };
 
@@ -1901,6 +1907,8 @@ var CONFIG = {
         fig.appendChild(cap);
       }
 
+      fig.dataset.cap = p.caption || '';
+
       fig.addEventListener('click', function(){
         if(fig.dataset.live === '1') openLb(fig.dataset.src);
       });
@@ -1914,9 +1922,16 @@ var CONFIG = {
 
       for(var i = 0; i < shots.length; i++){
         if(shots[i].dataset.live === '1'){
-          live.push({ el:shots[i], src:shots[i].dataset.src, caption:list[i].caption || '' });
+          live.push({ el:shots[i], src:shots[i].dataset.src, caption:shots[i].dataset.cap || '' });
         }
       }
+
+      // nothing loaded at all (yet, or ever): hide the whole section
+      var sec = document.getElementById('memories');
+      var nav = document.querySelector('.nav a[data-t="memories"]');
+      var none = shots.length === 0;
+      if(sec) sec.style.display = none ? 'none' : '';
+      if(nav) nav.style.display = none ? 'none' : '';
 
       if(!dots) return;
       dots.innerHTML = shots.length > 1
